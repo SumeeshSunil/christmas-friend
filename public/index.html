@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#173e32">
+  <meta name="description" content="A little mystery. A lot of Christmas. Create a fair, private Christmas friend draw and unwrap a little joy together.">
+  <meta name="referrer" content="no-referrer">
+  <title>Merry Little Secret — Your Christmas friend draw</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/delivery.css">
+  <link rel="stylesheet" href="/sleigh.css">
+  <link rel="stylesheet" href="/christmas-magic.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <div class="announcement"><span aria-hidden="true">✧</span> A little giving. A little guessing. A whole lot of joy. <span aria-hidden="true">✧</span></div>
+  <header class="header wrap">
+    <a href="/" class="brand" aria-label="Merry Little Secret home"><span class="brand-icon" aria-hidden="true"><svg viewBox="0 0 36 42"><path d="M18 3 6 18h7L3 31h13v8h4v-8h13L23 18h7Z" fill="currentColor"/><path d="m18 0 1.5 3 3.5.5-2.5 2.4.5 3.5-3-1.6L15 9.4l.5-3.5L13 3.5l3.5-.5Z" fill="#bb8c46"/></svg></span><span>merry little secret<span class="brand-caption">CHRISTMAS FRIEND, BEAUTIFULLY DRAWN.</span></span></a>
+    <nav aria-label="Main navigation"><a href="#how-it-works">How it works</a><a href="#privacy">Our little secret</a><button class="site-sound-button" id="global-sound" type="button" data-sound-toggle aria-pressed="false" aria-label="Play Jingle Bells background music"><span aria-hidden="true">♪</span> Tap to play music</button><button class="button button-small button-outline" id="nav-create">Create a draw <span aria-hidden="true">↗</span></button></nav>
+  </header>
+  <main id="main">
+    <div id="view"></div>
+    <section class="how wrap" id="how-it-works" aria-labelledby="how-title">
+      <div class="section-eyebrow">LESS PLANNING. MORE CHRISTMAS.</div><h2 id="how-title">A little magic in three steps.</h2>
+      <div class="how-grid">
+        <article><span class="step-number">01</span><div><h3>Gather your favorite people</h3><p>Add your friends, family, or work crew. Don’t forget yourself — everyone gets to join the fun.</p></div></article>
+        <article><span class="step-number">02</span><div><h3>One link for the whole circle</h3><p>Send the same link to your group. Everyone enters their name and chooses a passphrase only they know.</p></div></article>
+        <article><span class="step-number">03</span><div><h3>A special delivery from Santa</h3><p>Start the draw. Everyone returns through the same link, and Santa delivers a letter with their Christmas friend inside.</p></div></article>
+      </div>
+    </section>
+    <section class="privacy wrap" id="privacy" aria-labelledby="privacy-title"><div class="privacy-symbol" aria-hidden="true">✧</div><div><div class="section-eyebrow">SOME THINGS ARE BETTER KEPT SECRET.</div><h2 id="privacy-title">Even the organizer gets a surprise.</h2><p>Each result is encrypted for just one person. Your dashboard shows who’s ready, never who got whom. No self-picks, no favorites, no spoiling the magic.</p><button class="text-link" id="privacy-details">A closer look at privacy <span aria-hidden="true">↗</span></button></div><span class="privacy-doodle" aria-hidden="true">with love,<br><em>Santa</em> ♡</span></section>
+  </main>
+  <footer class="footer wrap"><a class="footer-brand" href="/">merry little secret <span aria-hidden="true">✧</span></a><span>Made for the joy of giving.</span><button class="text-link" id="open-saved">My saved circles <span aria-hidden="true">↗</span></button></footer>
+  <div id="toast" role="status" aria-live="polite"></div>
+  <dialog id="info-dialog"><div id="dialog-content"></div><button class="button button-primary" id="close-dialog">Got it <span aria-hidden="true">✓</span></button></dialog>
+</body>
+</html>

@@ -1,0 +1,81 @@
+/* The moon-to-doorstep journey and the independently moving character joints. */
+.sleigh-journey{--landing-x:23%;--landing-y:73%;--flight-size:410px}
+.sleigh-flight{position:absolute;left:81%;top:17%;width:var(--flight-size);z-index:4;opacity:0;transform:translate(-50%,-50%) scale(.08) rotate(-9deg);transform-origin:50% 75%;pointer-events:none;will-change:left,top,transform}
+.animated-sleigh{display:block;width:100%;height:auto;overflow:visible;filter:drop-shadow(0 5px 4px #08292b30)}
+.sleigh-vehicle{position:relative;transform-origin:60% 80%}
+.sleigh-journey.is-arriving .sleigh-flight{animation:moonlight-sleigh-flight 4.4s cubic-bezier(.35,.05,.25,1) both}
+.sleigh-journey.is-arriving .sleigh-vehicle{animation:sleigh-air-bob .8s ease-in-out infinite alternate}
+.sleigh-journey.has-landed .sleigh-flight{animation:none;left:var(--landing-x);top:var(--landing-y);opacity:1;transform:translate(-50%,-50%) scale(1) rotate(0);will-change:auto;transition:opacity 1s}
+.sleigh-journey.has-landed .sleigh-vehicle{animation:sleigh-touchdown .85s ease-out both}
+.sleigh-journey.is-greeting .sleigh-flight{opacity:.72}.sleigh-journey.is-opening .sleigh-flight{opacity:.3}
+.sleigh-santa{transition:opacity .3s .3s}.has-landed .sleigh-santa{opacity:0}
+.sleigh-comet-tail{position:absolute;left:78%;top:48%;width:160px;height:3px;background:linear-gradient(90deg,#f8dda480,#f8dda410,transparent);border-radius:50%;filter:drop-shadow(0 0 6px #f3c87c);transition:opacity .4s}
+.sleigh-comet-tail span{position:absolute;left:5%;top:-10px;font-size:14px;color:#f6d498;animation:flying-spark .65s ease-out infinite}.sleigh-comet-tail span:nth-child(2){left:27%;top:2px;font-size:8px;animation-delay:.2s}.sleigh-comet-tail span:nth-child(3){left:45%;top:-16px;font-size:11px;animation-delay:.45s}.sleigh-comet-tail span:nth-child(4){left:65%;top:8px;font-size:7px;animation-delay:.1s}.sleigh-comet-tail span:nth-child(5){left:82%;top:-9px;font-size:9px;animation-delay:.35s}.has-landed .sleigh-comet-tail{opacity:0}
+.moon-departure-glow{position:absolute;right:calc(15% - 10px);top:32px;width:88px;height:88px;border:1px solid #fbe2a400;border-radius:50%;pointer-events:none;opacity:0;z-index:2}.is-arriving .moon-departure-glow{animation:moon-departure 1.4s ease-out both}
+.sleigh-landing-shadow{position:absolute;left:var(--landing-x);top:87%;height:15px;width:250px;z-index:3;border-radius:50%;background:#183f343b;filter:blur(6px);transform:translateX(-50%) scale(.15);opacity:0}.is-arriving .sleigh-landing-shadow{animation:sleigh-shadow 4.4s ease-in both}.has-landed .sleigh-landing-shadow{animation:none;transform:translateX(-50%) scale(1);opacity:.7}
+.landing-snow-puff{position:absolute;left:var(--landing-x);top:86%;width:280px;height:35px;transform:translateX(-50%);z-index:5;pointer-events:none}.landing-snow-puff i{position:absolute;left:45%;top:7px;width:22px;height:13px;border-radius:50%;background:#e7ebd8;opacity:0;filter:blur(2px)}.has-landed .landing-snow-puff i{animation:landing-snow-burst .9s ease-out both}.landing-snow-puff i:nth-child(2){left:28%;width:30px;animation-delay:.03s}.landing-snow-puff i:nth-child(3){left:66%;width:25px;animation-delay:.12s}.landing-snow-puff i:nth-child(4){left:15%;width:20px;animation-delay:.1s}.landing-snow-puff i:nth-child(5){left:78%;width:25px;animation-delay:.06s}.landing-snow-puff i:nth-child(6){left:37%;width:35px;animation-delay:.15s}.landing-snow-puff i:nth-child(7){left:56%;width:30px;animation-delay:.08s}
+.sleigh-journey .santa-courier{left:16%;bottom:45px;width:205px;z-index:6;opacity:0;transform:translate(-38px,12px) scale(.72);transform-origin:50% 100%}
+.sleigh-journey.is-arriving .santa-courier{animation:none;opacity:0}
+.sleigh-journey.has-landed .santa-courier{animation:santa-climb-down 1.1s .35s cubic-bezier(.2,.8,.25,1) both}
+.sleigh-journey.is-delivered .santa-courier{animation:none;opacity:1;transform:translate(0,0) scale(1)}
+.sleigh-journey.is-opening .santa-courier{opacity:.4;transform:translate(-35px,5px) scale(.94);transition:opacity 1s,transform 1s}
+.animated-santa{display:block;width:100%;height:auto;overflow:visible;filter:drop-shadow(3px 5px 3px #0b2d3230)}
+.santa-body-rig{transform-box:fill-box;transform-origin:50% 100%;animation:santa-alive-breath 3.2s ease-in-out infinite}
+.santa-head-rig{transform-box:fill-box;transform-origin:50% 89%;animation:santa-friendly-nod 4.1s ease-in-out infinite}
+.santa-hat-tip{transform-box:fill-box;transform-origin:6% 15%;animation:santa-hat-flutter 2.7s ease-in-out infinite}
+.santa-beard{transform-box:fill-box;transform-origin:50% 5%;animation:santa-beard-sway 3.2s ease-in-out infinite}
+.santa-eyes,.deer-eyes{transform-box:fill-box;transform-origin:50% 50%;animation:character-blink 5.1s linear infinite}
+.santa-smile{transform-box:fill-box;transform-origin:50% 0;animation:santa-cheerful-smile 3.2s ease-in-out infinite}
+.santa-arm-right{transform-box:fill-box;transform-origin:13% 66%}
+.santa-arm-left{transform-box:fill-box;transform-origin:80% 5%;animation:santa-left-arm-sway 3.2s ease-in-out infinite}
+.sleigh-santa .santa-arm-right{animation:santa-flight-wave .7s ease-in-out infinite alternate}
+.sleigh-santa .santa-hat-tip{animation:santa-hat-flutter .65s ease-in-out infinite alternate}
+.is-greeting .santa-courier .santa-arm-right{animation:santa-hello-wave .7s ease-in-out 2}
+.is-giving .santa-courier .santa-arm-right{animation:santa-offer-letter .95s cubic-bezier(.2,.7,.2,1) both}
+.is-opening .santa-courier .santa-arm-right{animation:santa-goodbye-wave 1.1s ease-in-out 2}
+.santa-leg{transform-box:fill-box;transform-origin:50% 5%}.has-landed .santa-courier .santa-leg-left{animation:santa-stepping .25s .35s 4 alternate}.has-landed .santa-courier .santa-leg-right{animation:santa-stepping .25s .48s 4 alternate-reverse}.is-delivered .santa-courier .santa-leg{animation:none}
+.reindeer-rig{transform-box:fill-box;transform-origin:50% 100%}
+.deer-leg{transform-box:fill-box;transform-origin:50% 5%;animation:reindeer-stride .48s ease-in-out infinite alternate}.deer-leg-front{animation-delay:-.24s}.deer-leg-back{animation-delay:-.08s}.deer-leg-front-far{animation-delay:-.05s}.deer-leg-back-far{animation-delay:-.3s}
+.deer-head-rig{transform-box:fill-box;transform-origin:75% 90%;animation:reindeer-head-bob .95s ease-in-out infinite alternate}
+.deer-antlers{transform-box:fill-box;transform-origin:50% 100%;animation:reindeer-antler-sway .9s ease-in-out infinite alternate}
+.deer-tail{transform-box:fill-box;transform-origin:0 80%;animation:reindeer-tail-wag .48s ease-in-out infinite alternate}
+.deer-bell{transform-box:fill-box;transform-origin:50% 0;animation:sleigh-bell-swing .45s ease-in-out infinite alternate}.deer-nose{animation:rudolph-glow 1.6s ease-in-out infinite alternate}
+.has-landed .deer-leg{animation:reindeer-resting 3.5s ease-in-out infinite alternate}.has-landed .deer-head-rig{animation-duration:3s}.has-landed .deer-antlers{animation-duration:3s}.has-landed .deer-tail{animation-duration:1.4s}.has-landed .deer-bell{animation-duration:2.4s}
+.sleigh-journey.is-arriving .delivery-envelope,.sleigh-journey.is-arriving .delivery-trail{animation:none;opacity:0}
+.sleigh-journey.is-giving .delivery-envelope{animation:letter-handoff 1.15s .2s both}
+.sleigh-journey.is-giving .delivery-trail{animation:letter-stardust 1.3s .05s both}
+.sleigh-journey.is-delivered .delivery-envelope{animation:none;opacity:1}.sleigh-journey.is-delivered .delivery-trail{animation:none;opacity:0}
+.skip-arrival{display:block;margin:15px auto 0;font-size:10px;color:#8a907c;border-color:#d3d7c5}
+.is-skipped .sleigh-flight,.is-skipped .santa-courier,.is-skipped .sleigh-vehicle,.is-skipped .delivery-envelope,.is-skipped .delivery-trail,.is-skipped .landing-snow-puff i,.is-skipped .santa-leg{animation:none!important}
+.is-skipped .santa-arm-right{animation:none;transform:rotate(14deg)}
+@keyframes moonlight-sleigh-flight{0%{left:81%;top:17%;opacity:0;transform:translate(-50%,-50%) scale(.07) rotate(-8deg)}7%{opacity:1}18%{left:75%;top:12%;transform:translate(-50%,-50%) scale(.22) rotate(-6deg)}35%{left:53%;top:13%;transform:translate(-50%,-50%) scale(.46) rotate(-15deg)}53%{left:32%;top:29%;transform:translate(-50%,-50%) scale(.72) rotate(-22deg)}70%{left:var(--landing-x);top:calc(var(--landing-y) - 24%);transform:translate(-50%,-50%) scale(.92) rotate(-17deg)}85%{left:calc(var(--landing-x) - 1%);top:calc(var(--landing-y) - 4%);transform:translate(-50%,-50%) scale(1) rotate(5deg)}94%{left:var(--landing-x);top:calc(var(--landing-y) + 1%);transform:translate(-50%,-50%) scale(1) rotate(-2deg)}100%{left:var(--landing-x);top:var(--landing-y);opacity:1;transform:translate(-50%,-50%) scale(1) rotate(0)}}
+@keyframes sleigh-air-bob{from{transform:translateY(-3px) rotate(-1deg)}to{transform:translateY(4px) rotate(1deg)}}
+@keyframes sleigh-touchdown{0%{transform:translateY(0) rotate(0)}20%{transform:translateY(8px) rotate(2deg)}48%{transform:translateY(-3px) rotate(-1deg)}75%{transform:translateY(2px)}100%{transform:translateY(0) rotate(0)}}
+@keyframes sleigh-shadow{0%,55%{opacity:0;transform:translateX(-50%) scale(.15)}100%{opacity:.7;transform:translateX(-50%) scale(1)}}
+@keyframes moon-departure{0%{opacity:0;transform:scale(.6);border-color:#fbe2a400}25%{opacity:.7;border-color:#fbe2a470;box-shadow:0 0 26px #f8dea835}100%{opacity:0;transform:scale(2);border-color:#fbe2a400}}
+@keyframes flying-spark{0%{opacity:0;transform:translateX(-15px) scale(.6)}35%{opacity:1}100%{opacity:0;transform:translateX(45px) scale(.2)}}
+@keyframes landing-snow-burst{0%{opacity:0;transform:translate(0,0) scale(.2)}20%{opacity:.8}100%{opacity:0;transform:translate(0,-18px) scale(2.4)}}
+@keyframes santa-climb-down{0%{opacity:0;transform:translate(-30px,-10px) scale(.64)}24%{opacity:1}50%{transform:translate(-14px,-6px) scale(.88)}72%{transform:translate(2px,3px) scale(1.01)}100%{opacity:1;transform:translate(0,0) scale(1)}}
+@keyframes santa-alive-breath{0%,100%{transform:translateY(0) scaleY(1)}50%{transform:translateY(-1px) scaleY(1.007)}}
+@keyframes santa-friendly-nod{0%,100%{transform:rotate(-1deg)}25%{transform:rotate(1deg)}55%{transform:rotate(-1.5deg)}75%{transform:rotate(.5deg)}}
+@keyframes santa-hat-flutter{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(5deg)}}
+@keyframes santa-beard-sway{0%,100%{transform:rotate(-1deg) translateY(0)}50%{transform:rotate(1.2deg) translateY(1px)}}
+@keyframes character-blink{0%,39%,42%,76%,79%,100%{transform:scaleY(1)}40.5%,77.5%{transform:scaleY(.08)}}
+@keyframes santa-cheerful-smile{0%,100%{transform:scaleY(1)}40%{transform:scaleY(1.1)}60%{transform:scaleY(.94)}}
+@keyframes santa-left-arm-sway{0%,100%{transform:rotate(-1deg)}50%{transform:rotate(2deg)}}
+@keyframes santa-flight-wave{from{transform:rotate(-14deg)}to{transform:rotate(-39deg)}}
+@keyframes santa-hello-wave{0%,100%{transform:rotate(0)}25%{transform:rotate(-29deg)}60%{transform:rotate(-8deg)}80%{transform:rotate(-32deg)}}
+@keyframes santa-offer-letter{0%{transform:rotate(-10deg) scale(1)}65%{transform:rotate(18deg) scaleX(1.07)}100%{transform:rotate(14deg) scaleX(1.04)}}
+@keyframes santa-goodbye-wave{0%,100%{transform:rotate(10deg)}30%{transform:rotate(-24deg)}65%{transform:rotate(-6deg)}85%{transform:rotate(-28deg)}}
+@keyframes santa-stepping{from{transform:rotate(-6deg)}to{transform:rotate(7deg)}}
+@keyframes reindeer-stride{from{transform:rotate(-24deg)}to{transform:rotate(28deg)}}
+@keyframes reindeer-head-bob{from{transform:rotate(-3deg)}to{transform:rotate(4deg)}}
+@keyframes reindeer-antler-sway{from{transform:rotate(-2deg)}to{transform:rotate(2deg)}}
+@keyframes reindeer-tail-wag{from{transform:rotate(-12deg)}to{transform:rotate(15deg)}}
+@keyframes sleigh-bell-swing{from{transform:rotate(-18deg)}to{transform:rotate(20deg)}}
+@keyframes rudolph-glow{from{filter:drop-shadow(0 0 1px #ff806633)}to{filter:drop-shadow(0 0 6px #ff8066bb)}}
+@keyframes reindeer-resting{0%,85%,100%{transform:rotate(0)}92%{transform:rotate(3deg)}}
+@media(max-width:1000px){.sleigh-journey{--flight-size:365px;--landing-x:25%}.sleigh-journey .santa-courier{left:16%;width:190px}}
+@media(max-width:720px){.sleigh-journey{--flight-size:280px;--landing-x:40%;--landing-y:77%}.sleigh-journey .santa-courier{left:22%;width:164px;bottom:45px}.sleigh-journey.is-opening .santa-courier{opacity:.23;transform:translateX(-48px) scale(.9)}.sleigh-landing-shadow{width:195px;top:88%}.landing-snow-puff{width:210px;top:87%}.moon-departure-glow{right:calc(17% - 10px);top:25px;width:67px;height:67px}.sleigh-comet-tail{width:110px}.skip-arrival{font-size:9px}}
+@media(max-width:390px){.sleigh-journey{--flight-size:255px;--landing-x:41%}.sleigh-journey .santa-courier{left:20%;width:155px}}
+@media(prefers-reduced-motion:reduce){.sleigh-flight,.sleigh-vehicle,.animated-santa *,.animated-sleigh *{animation:none!important}.sleigh-journey .sleigh-flight{left:var(--landing-x);top:var(--landing-y);opacity:.7;transform:translate(-50%,-50%) scale(1)}.sleigh-journey .santa-courier{animation:none;opacity:1;transform:none}.moon-departure-glow,.landing-snow-puff,.sleigh-comet-tail{display:none}.sleigh-journey .delivery-envelope{opacity:1}.skip-arrival{display:none}}
