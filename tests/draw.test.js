@@ -36,14 +36,37 @@ test('all valid permutations remain reachable (including multiple independent cy
 });
 
 test('validates duplicate names, size, and date', async () => {
-  for (const names of [['Only one'], ['A', ' a ', 'B'], ['A', 'Ａ', 'B'], ['', 'B', 'C']]) await assert.rejects(() => handleAction({ action: 'create', names }));
+  for (const names of [['A', ' a ', 'B'], ['A', 'Ａ', 'B'], ['', 'B', 'C']]) await assert.rejects(() => handleAction({ action: 'create', names }));
   await assert.rejects(() => handleAction({ action: 'create', names: ['A', 'B', 'C'], date: '2026-02-31' }));
+});
+
+test('circles can start empty and accept organizer additions until drawing', async () => {
+  const created = await handleAction({ action: 'create' });
+  const admin = { id: created.id, key: created.adminKey };
+  const initial = await handleAction({ action: 'admin', ...admin });
+  assert.equal(initial.total, 0);
+  await assert.rejects(() => handleAction({ action: 'draw', ...admin }), /at least 3/);
+  await assert.rejects(() => handleAction({ action: 'addMembers', ...admin, key: initial.sharedKey, names: ['Alice'] }), /organizer link/);
+  await handleAction({ action: 'addMembers', ...admin, names: ['Alice', 'Bob'] });
+  await assert.rejects(() => handleAction({ action: 'draw', ...admin }), /at least 3/);
+  for (const names of [[], [' alice '], ['Ｃhris', 'Chris'], [''], ['x'.repeat(61)], Array.from({ length: 999 }, (_, i) => `Person ${i}`)]) {
+    await assert.rejects(() => handleAction({ action: 'addMembers', ...admin, names }));
+  }
+  await handleAction({ action: 'addMembers', ...admin, names: ['Chris'] });
+  const updated = await handleAction({ action: 'admin', ...admin });
+  assert.equal(updated.sharedKey, initial.sharedKey);
+  assert.deepEqual(updated.members.map(m => m.name), ['Alice', 'Bob', 'Chris']);
+  const circle = await handleAction({ action: 'circle', id: created.id, key: initial.sharedKey });
+  assert.equal(circle.total, 3);
+  assert.equal(circle.joined, 0);
+  await assert.rejects(() => handleAction({ action: 'draw', ...admin }), /Everyone must secure/);
 });
 
 test('complete private draw: enrollment, organizer joining, encrypted storage, repeatable unlock', async () => {
   const names = ['Alice', 'Bob', '陈'.repeat(60), 'Daniel'];
-  const created = await handleAction({ action: 'create', names, title: 'Our cozy Christmas', budget: '₹500', date: '2026-12-25' });
+  const created = await handleAction({ action: 'create', names: names.slice(0, 3), title: 'Our cozy Christmas', budget: '₹500', date: '2026-12-25' });
   const admin = { id: created.id, key: created.adminKey };
+  await handleAction({ action: 'addMembers', ...admin, names: names.slice(3) });
   let status = await handleAction({ action: 'admin', ...admin });
   assert.equal(status.members.length, 4);
   assert.equal(status.joined, 0);
@@ -65,12 +88,21 @@ test('complete private draw: enrollment, organizer joining, encrypted storage, r
     assert.equal(meta.ciphertext, undefined);
     await assert.rejects(() => unlockIdentity('wrong-passphrase', meta.envelope), /didn’t unlock/);
     people.push({ member, pass, envelope: meta.envelope, auth: credentials.auth, name: invite.name });
+    if (i === 0) {
+      await handleAction({ action: 'addMembers', ...admin, names: ['Extra guest'] });
+      const afterAddition = await handleAction({ action: 'member', ...member });
+      assert.deepEqual(afterAddition.envelope, meta.envelope);
+      assert.equal(afterAddition.member.joined, true);
+      status = await handleAction({ action: 'admin', ...admin });
+      names.push('Extra guest');
+    }
   }
   status = await handleAction({ action: 'admin', ...admin });
-  assert.equal(status.joined, 4);
+  assert.equal(status.joined, 5);
   const races = await Promise.allSettled([handleAction({ action: 'draw', ...admin }), handleAction({ action: 'draw', ...admin })]);
   assert.equal(races.filter(r => r.status === 'fulfilled').length, 1);
   await assert.rejects(() => handleAction({ action: 'draw', ...admin }), /already been drawn/);
+  await assert.rejects(() => handleAction({ action: 'addMembers', ...admin, names: ['Too late'] }), /already been drawn/);
   const received = [];
   for (const person of people) {
     const unlocked = await unlockIdentity(person.pass, person.envelope);
@@ -81,7 +113,7 @@ test('complete private draw: enrollment, organizer joining, encrypted storage, r
     received.push(recipient.name);
     const again = await handleAction({ action: 'reveal', ...person.member, auth: unlocked.auth });
     assert.deepEqual(again, encrypted);
-    const someoneElse = await unlockIdentity(people[(people.indexOf(person) + 1) % 4].pass, people[(people.indexOf(person) + 1) % 4].envelope);
+    const someoneElse = await unlockIdentity(people[(people.indexOf(person) + 1) % people.length].pass, people[(people.indexOf(person) + 1) % people.length].envelope);
     await assert.rejects(() => decryptResult(encrypted.ciphertext, someoneElse.privateKey));
   }
   assert.deepEqual(received.toSorted(), names.toSorted());
@@ -90,7 +122,7 @@ test('complete private draw: enrollment, organizer joining, encrypted storage, r
   for (const p of people) assert.ok(!JSON.stringify(stored).includes(p.pass));
   const adminAfter = await handleAction({ action: 'admin', ...admin });
   assert.ok(adminAfter.members.every(m => !('ciphertext' in m) && !('claim' in m)));
-  assert.equal(adminAfter.members.filter(m => m.opened).length, 4);
+  assert.equal(adminAfter.members.filter(m => m.opened).length, 5);
 });
 
 test('simultaneous claims cannot overwrite another participant’s key', async () => {

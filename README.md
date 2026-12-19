@@ -43,16 +43,16 @@ Vercel serves `public/` and runs `api/draw.js` as a Node.js Function. Hosting gu
 
 ## How to use
 
-1. Add 3 to 1,000 unique names, including the organizer’s name. Add them one by one or paste a list from a spreadsheet (commas, tabs, or line breaks work). Set an optional circle name, gift budget (any currency), date, and note.
-2. Create the circle and save the **private organizer link**. It is also saved in this browser under “My saved circles.”
+1. Optionally add names now, one by one or by pasting a list from a spreadsheet (commas, tabs, or line breaks work). You can also create an empty circle and add people later. Set an optional circle name, gift budget (any currency), date, and note.
+2. Create the circle and save the **private organizer link**. It is also saved in this browser under “My saved circles.” Use **Add people** on the organizer page to keep adding unique names until the draw, up to 1,000 people. Include the organizer’s name if they are participating.
 3. Click **Copy group link** and send that **same link to everyone**, for example in a WhatsApp group or team chat. Do not share your private organizer page. Use “Join the circle myself” to participate through the same group link.
 4. Each person opens the group link, types or searches for their name, chooses and confirms their own strong passphrase, and saves it. Passphrases never leave the browser. They cannot be recovered or reset.
-5. Confirm that the correct people have claimed the names. Once everyone is ready, the organizer clicks **Draw Christmas friends** and confirms the permanent draw.
+5. Confirm that the correct people have claimed the names. Once at least three people have been added and everyone is ready, the organizer clicks **Draw Christmas friends** and confirms the permanent draw. No more people can be added afterward.
 6. Participants return to **the same group link**, enter their name again, unlock with their own passphrase, and unwrap their friend. Reopening always gives the same result. There are no per-person URLs to distribute. The organizer uses the same participant flow.
 
 Existing circles also get a shared group link when their organizer page is reopened. Previously issued personal links continue to work, and enrolled participants keep their existing passphrases and results.
 
-Each draw expires **90 days after creation**. There is no redraw, participant editing after creation, or passphrase reset. These prevent accidentally invalidating keys or changing a match after someone sees it. If something was entered incorrectly, make a new circle before drawing. For a lost passphrase, the existing encrypted result cannot be recovered; the group would need to agree to a new circle.
+Each draw expires **90 days after creation**. People can be added until the draw. There is no redraw, renaming or removing participants, or passphrase reset. These prevent accidentally invalidating keys or changing a match after someone sees it. If something was entered incorrectly, make a new circle before drawing. For a lost passphrase, the existing encrypted result cannot be recovered; the group would need to agree to a new circle.
 
 ## Fairness and privacy
 

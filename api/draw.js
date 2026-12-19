@@ -19,7 +19,7 @@ export default async function handler(req, res) {
     if (typeof body === 'string') { if (body.length > 256000) fail('This request is too large.', 413); try { body = JSON.parse(body); } catch { fail('Invalid JSON.'); } }
     if (!body || typeof body !== 'object' || Array.isArray(body) || JSON.stringify(body).length > 256000) fail('Invalid request.');
     const ip = hash(String(req.headers['x-forwarded-for'] || req.socket?.remoteAddress || 'unknown').split(',')[0]);
-    const bucket = body.action === 'create' ? 'create' : ['claim', 'reveal', 'draw'].includes(body.action) ? 'write' : 'read';
+    const bucket = body.action === 'create' ? 'create' : ['claim', 'reveal', 'draw', 'addMembers'].includes(body.action) ? 'write' : 'read';
     const participantBucket = bucket === 'write' ? hash(`${body.id}:${body.memberId || 'organizer'}`) : '';
     if (!(await rateLimit(`${ip}:${bucket}:${participantBucket}`, bucket === 'create' ? 8 : bucket === 'write' ? 30 : 6000))) { res.setHeader('Retry-After', '60'); fail('A little too much Christmas excitement! Please wait a minute and try again.', 429); }
     let result;

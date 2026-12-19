@@ -85,7 +85,7 @@ function errorAt(id, error) { const element = $(id); if (element) { element.text
 function formatDate(date) { if (!date) return ''; return new Date(`${date}T12:00:00`).toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' }); }
 const envelope = () => '<div class="envelope-art" aria-hidden="true"><span class="envelope-star one">✧</span><span class="envelope-star two">✦</span></div>';
 function metadata(data) { return `<div class="event-meta">${data.budget ? `<span>${icon('gift')}${escape(data.budget)} gift budget</span>` : ''}${data.date ? `<span>${icon('calendar')}${escape(formatDate(data.date))}</span>` : ''}<span>${icon('people')}${data.total} people</span></div>`; }
-function progress(joined, total) { const segments = Math.min(total, 40); return `<div class="progress-label"><span>${joined} of ${total} ready</span><span>${Math.round(joined / total * 100)}%</span></div><div class="progress-bar" role="progressbar" aria-label="People ready for the draw" aria-valuenow="${joined}" aria-valuemin="0" aria-valuemax="${total}">${Array.from({ length: segments }, (_, i) => `<span${i / segments >= joined / total ? ' class="pending"' : ''}></span>`).join('')}</div>`; }
+function progress(joined, total) { const segments = Math.min(total, 40); return `<div class="progress-label"><span>${joined} of ${total} ready</span><span>${total ? Math.round(joined / total * 100) : 0}%</span></div><div class="progress-bar" role="progressbar" aria-label="People ready for the draw" aria-valuenow="${joined}" aria-valuemin="0" aria-valuemax="${total}">${Array.from({ length: segments }, (_, i) => `<span${i / segments >= joined / total ? ' class="pending"' : ''}></span>`).join('')}</div>`; }
 
 function renderHome() {
   const draft = storage.get('merry-draft', {});
@@ -98,7 +98,7 @@ function renderHome() {
     <section class="builder-area wrap" id="create-draw" aria-labelledby="create-title"><div class="builder-grid">
       <form id="create-form" class="builder-card"><div class="card-heading"><div><h2 id="create-title">Let’s make some merry.</h2><p>Start your circle. We’ll take care of the mystery.</p></div><span class="icon-bubble">${icon('people')}</span></div>
         <label class="form-label" for="circle-title">Give your circle a name <span class="label-optional">Make it yours</span></label><input class="field" id="circle-title" name="title" maxlength="80" placeholder="e.g. The very merry crew" value="${escape(draft.title || '')}">
-        <label class="form-label" for="person-name">Who’s in the circle? <span class="names-count" id="names-count">${names.length}/1,000</span></label><div class="field-row"><input class="field" id="person-name" maxlength="61000" placeholder="Type a name, then press enter" autocomplete="off" aria-describedby="names-help names-error"><button class="add-button" type="button" id="add-name" aria-label="Add person">${icon('plus')}</button></div><p class="helper" id="names-help">3 to 1,000 people. Paste names from a spreadsheet or a comma-separated list, too.</p><div class="inline-error" id="names-error" role="alert"></div><div class="names" id="names-list" aria-live="polite"></div>
+        <label class="form-label" for="person-name">Who’s in the circle? <span class="label-optional">Optional · add now or later</span> <span class="names-count" id="names-count">${names.length}/1,000</span></label><div class="field-row"><input class="field" id="person-name" maxlength="61000" placeholder="Type a name, then press enter" autocomplete="off" aria-describedby="names-help names-error"><button class="add-button" type="button" id="add-name" aria-label="Add person">${icon('plus')}</button></div><p class="helper" id="names-help">Add people now or create your circle first and add them later, until you draw. You’ll need 3 to 1,000 people for the draw. Paste a list from a spreadsheet, too.</p><div class="inline-error" id="names-error" role="alert"></div><div class="names" id="names-list" aria-live="polite"></div>
         <div class="two-fields"><div><label class="form-label" for="budget">Gift budget <span class="label-optional">Optional</span></label><input class="field" id="budget" name="budget" maxlength="40" placeholder="e.g. ₹500 or $20" value="${escape(draft.budget || '')}"></div><div><label class="form-label" for="exchange-date">Exchange date <span class="label-optional">Optional</span></label><input class="field" id="exchange-date" name="date" type="date" aria-label="Gift exchange date" value="${escape(draft.date || '')}"></div></div>
         <button type="button" class="details-toggle" id="toggle-note" aria-expanded="${Boolean(draft.message)}" aria-controls="note-field">${icon('plus')} Add a little note for your circle</button><div id="note-field" ${draft.message ? '' : 'hidden'}><label for="circle-note" class="form-label">Your festive note <span class="label-optional">Optional</span></label><textarea id="circle-note" class="field" name="message" maxlength="300" rows="3" placeholder="Homemade gifts, silly sweaters, and lots of love welcome.">${escape(draft.message || '')}</textarea></div>
         <div id="create-error" class="error-message" role="alert" hidden></div><div class="form-bottom"><button class="button button-primary" type="submit" id="create-button">Create my Christmas circle ${icon('arrow')}</button><div class="micro-note">${icon('lock')} No accounts. No emails. Just a little Christmas magic.</div></div>
@@ -126,7 +126,6 @@ function renderHome() {
   $('#toggle-note').addEventListener('click', () => { const field = $('#note-field'); field.hidden = !field.hidden; $('#toggle-note').setAttribute('aria-expanded', String(!field.hidden)); if (!field.hidden) $('#circle-note').focus(); });
   $('#create-form').addEventListener('submit', async e => {
     e.preventDefault(); if (!addNames()) return;
-    if (names.length < 3) { $('#names-error').textContent = 'Add at least 3 people so the Christmas magic can begin.'; $('#person-name').focus(); return; }
     const button = $('#create-button'); busy(button, 'Gathering a little magic…'); $('#create-error').hidden = true;
     try {
       const data = await api('create', { names, title: $('#circle-title').value, budget: $('#budget').value, date: $('#exchange-date').value, message: $('#circle-note').value });
@@ -144,24 +143,40 @@ function renderNames() {
 
 function renderAdmin(data) {
   const context = { ...route };
-  const allReady = data.joined === data.total;
+  const allReady = data.total >= 3 && data.joined === data.total;
   const sharedHash = groupHash(data.id, data.sharedKey);
   const sharedLink = absoluteLink(sharedHash);
   const previousSearch = $('#crew-search')?.value || '';
+  const pendingNames = $('#more-names')?.value || '';
+  const editingNames = document.activeElement?.id === 'more-names';
   view.innerHTML = `<section class="dashboard wrap"><a href="/" class="back-link">← Back to the Christmas corner</a><div class="dashboard-intro"><div><div class="eyebrow">YOUR MERRY LITTLE CIRCLE</div><h1>${escape(data.title)}</h1><p>${data.drawn ? 'The names are drawn, and the secrets are sealed. Everyone can use the same group link to unwrap their friend.' : 'One link for the whole circle. Share it in your group, let everyone join, then start the draw.'}</p>${metadata(data)}</div><span class="status-pill ${data.drawn ? 'done' : 'waiting'}">${data.drawn ? '✧ Names drawn' : '◌ Gathering your circle'}</span></div>
       <div class="shared-link-card"><div><div class="eyebrow">ONE LINK FOR EVERYONE</div><h2>Your whole circle. One invitation.</h2><p>Send this link to your WhatsApp group, team chat, or anyone taking part. Each person enters their own name.</p></div><div class="field-row"><input class="field shared-link-input" aria-label="Shared group invitation link" readonly value="${escape(sharedLink)}"><button class="button button-primary" id="copy-group">${icon('copy')} Copy group link</button></div></div>
       <div class="manage-notice">${icon('lock')}<span><strong>Keep this organizer page to yourself.</strong> Share the group link above. Everyone uses that same link to join and return for their result. Circles expire after 90 days.</span></div>
-      <div class="builder-grid"><div class="builder-card"><div class="card-heading"><div><h2>The merry crew</h2><p>${data.joined} of ${data.total} people are ready. No individual links to send.</p></div><span class="icon-bubble">${icon('people')}</span></div><label class="sr-only" for="crew-search">Search participants</label><input id="crew-search" class="field" type="search" placeholder="Find a person by name…" value="${escape(previousSearch)}"><div class="member-list" id="crew-list"></div><button id="show-more-crew" class="text-link" type="button" hidden>Show more people</button><div class="dashboard-tools"><button class="button button-outline" id="copy-admin">${icon('copy')} Save organizer link</button><button class="button button-outline" id="refresh-admin">${icon('refresh')} Refresh status</button></div><p class="helper">Everyone sets their own passphrase. Before drawing, check that people have joined under their own names.</p></div>
-      <aside class="preview-card"><div class="preview-label"><span aria-hidden="true">✧</span> ${data.drawn ? 'THE SECRETS ARE SEALED' : 'A LITTLE SUSPENSE, A LOT OF JOY'}</div><h2>${data.drawn ? 'Everyone has<br><em>a little secret.</em>' : allReady ? 'The circle is ready.<br><em>Let’s make magic.</em>' : 'Good things<br>come to<br><em>those who wait.</em>'}</h2><p>${data.drawn ? 'Everyone returns through the same group link, selects their name, and unlocks their Christmas friend with their own passphrase.' : 'Share one group link. Everyone finds their name and sets a passphrase. Then one fair draw gives every person a Christmas friend.'}</p>${progress(data.joined, data.total)}<div id="draw-error" class="error-message" role="alert" hidden></div>${data.drawn ? '' : `<button class="button button-white" id="start-draw" ${allReady ? '' : 'disabled'}>Draw Christmas friends ${icon('shuffle')}</button><p class="helper">${allReady ? 'One draw. No redraws. Your own result stays a surprise, too.' : `Waiting for ${data.total - data.joined} ${data.total - data.joined === 1 ? 'person' : 'people'} to join.`}</p>`}<a href="${sharedHash}" class="button ${data.drawn ? 'button-white' : 'button-outline'}" id="my-invite">${data.drawn ? 'Find my Christmas friend' : 'Join the circle myself'} ${icon('arrow')}</a><div class="preview-checks"><span>${icon('lock')} Your dashboard never shows matches</span><span>${icon('shuffle')} No self-picks. No duplicate recipients.</span></div></aside></div>${data.message ? `<p class="circle-message">“${escape(data.message)}”</p>` : ''}<p class="reload-note">This page checks for updates automatically. Your organizer link is also saved in this browser.</p></section>`;
+      <div class="builder-grid"><div class="builder-card"><div class="card-heading"><div><h2>The merry crew</h2><p>${data.joined} of ${data.total} people are ready. No individual links to send.</p></div><span class="icon-bubble">${icon('people')}</span></div>${data.drawn ? '<p class="helper">The draw is complete. The participant list is closed.</p>' : `<form id="add-people-form"><label class="form-label" for="more-names">Add people to your circle</label><textarea class="field" id="more-names" maxlength="61000" rows="3" placeholder="Type a name or paste a list" aria-describedby="add-people-help" required>${escape(pendingNames)}</textarea><p class="helper" id="add-people-help">Keep adding people until you draw. Separate names with commas, tabs, or new lines. Up to 1,000 people total.</p><div class="error-message" id="add-people-error" role="alert" hidden></div><button class="button button-outline" type="submit" id="add-people-button">${icon('plus')} Add people</button></form>`}<label class="sr-only" for="crew-search">Search participants</label><input id="crew-search" class="field" type="search" placeholder="Find a person by name…" value="${escape(previousSearch)}"><div class="member-list" id="crew-list"></div><button id="show-more-crew" class="text-link" type="button" hidden>Show more people</button><div class="dashboard-tools"><button class="button button-outline" id="copy-admin">${icon('copy')} Save organizer link</button><button class="button button-outline" id="refresh-admin">${icon('refresh')} Refresh status</button></div><p class="helper">Everyone sets their own passphrase. Before drawing, check that people have joined under their own names.</p></div>
+      <aside class="preview-card"><div class="preview-label"><span aria-hidden="true">✧</span> ${data.drawn ? 'THE SECRETS ARE SEALED' : 'A LITTLE SUSPENSE, A LOT OF JOY'}</div><h2>${data.drawn ? 'Everyone has<br><em>a little secret.</em>' : allReady ? 'The circle is ready.<br><em>Let’s make magic.</em>' : 'Good things<br>come to<br><em>those who wait.</em>'}</h2><p>${data.drawn ? 'Everyone returns through the same group link, selects their name, and unlocks their Christmas friend with their own passphrase.' : 'Share one group link. Everyone finds their name and sets a passphrase. Then one fair draw gives every person a Christmas friend.'}</p>${progress(data.joined, data.total)}<div id="draw-error" class="error-message" role="alert" hidden></div>${data.drawn ? '' : `<button class="button button-white" id="start-draw" ${allReady ? '' : 'disabled'}>Draw Christmas friends ${icon('shuffle')}</button><p class="helper">${allReady ? 'One draw. No redraws. Your own result stays a surprise, too.' : data.total < 3 ? 'Add at least 3 people to start your draw.' : `Waiting for ${data.total - data.joined} ${data.total - data.joined === 1 ? 'person' : 'people'} to join.`}</p>`}<a href="${sharedHash}" class="button ${data.drawn ? 'button-white' : 'button-outline'}" id="my-invite">${data.drawn ? 'Find my Christmas friend' : 'Join the circle myself'} ${icon('arrow')}</a><div class="preview-checks"><span>${icon('lock')} Your dashboard never shows matches</span><span>${icon('shuffle')} No self-picks. No duplicate recipients.</span></div></aside></div>${data.message ? `<p class="circle-message">“${escape(data.message)}”</p>` : ''}<p class="reload-note">This page checks for updates automatically. Your organizer link is also saved in this browser.</p></section>`;
   let visible = 60;
   const renderCrew = () => {
     const query = $('#crew-search').value.trim().toLocaleLowerCase();
     const filtered = data.members.filter(m => m.name.toLocaleLowerCase().includes(query));
-    $('#crew-list').innerHTML = filtered.slice(0, visible).map(m => `<div class="member-row"><span class="member-avatar" aria-hidden="true">${escape(Array.from(m.name)[0])}</span><div class="member-info"><strong>${escape(m.name)}</strong><small>${m.opened ? 'Result unlocked' : m.joined ? data.drawn ? 'Ready to unwrap' : 'Secured & ready' : 'Waiting to join'}</small></div><span class="status-pill ${m.joined ? 'done' : 'waiting'}">${m.joined ? '✓ Ready' : 'Not joined'}</span></div>`).join('') || '<p class="helper">No matching names. Try another spelling.</p>';
+    $('#crew-list').innerHTML = filtered.slice(0, visible).map(m => `<div class="member-row"><span class="member-avatar" aria-hidden="true">${escape(Array.from(m.name)[0])}</span><div class="member-info"><strong>${escape(m.name)}</strong><small>${m.opened ? 'Result unlocked' : m.joined ? data.drawn ? 'Ready to unwrap' : 'Secured & ready' : 'Waiting to join'}</small></div><span class="status-pill ${m.joined ? 'done' : 'waiting'}">${m.joined ? '✓ Ready' : 'Not joined'}</span></div>`).join('') || `<p class="helper">${data.total ? 'No matching names. Try another spelling.' : 'Your circle is created. Add your first people above.'}</p>`;
     $('#show-more-crew').hidden = filtered.length <= visible;
     $('#show-more-crew').textContent = `Show more people (${Math.min(visible, filtered.length)} of ${filtered.length})`;
   };
   renderCrew();
+  if (editingNames) $('#more-names')?.focus();
+  $('#add-people-form')?.addEventListener('submit', async event => {
+    event.preventDefault();
+    const additions = $('#more-names').value.split(/[,;\n\r\t]+/).map(name => name.trim().replace(/\s+/g, ' ')).filter(Boolean);
+    const button = $('#add-people-button');
+    busy(button, 'Adding people…'); $('#add-people-error').hidden = true;
+    try {
+      const result = await api('addMembers', { ...context, names: additions });
+      if (location.hash !== context.hash) return;
+      $('#more-names').value = '';
+      const updated = await api('admin', context);
+      if (location.hash === context.hash) { eventData = updated; renderAdmin(updated); toast(`Added ${result.added} ${result.added === 1 ? 'person' : 'people'}. Share the same group link with them.`); }
+    } catch (error) { errorAt('#add-people-error', error); unbusy(button); }
+  });
   $('#crew-search').addEventListener('input', () => { visible = 60; renderCrew(); });
   $('#show-more-crew').addEventListener('click', () => { visible += 100; renderCrew(); });
   $('#copy-group').addEventListener('click', () => copy(sharedLink, 'Group link copied. Send this same link to everyone!'));
@@ -176,6 +191,8 @@ function renderAdmin(data) {
 
 function renderChooseName(data) {
   const context = { ...route };
+  const previousName = $('#join-name')?.value || '';
+  const editingName = document.activeElement?.id === 'join-name';
   view.innerHTML = `<section class="join-shell"><div class="invite-top"><div class="eyebrow">ONE CIRCLE. A THOUSAND LITTLE SURPRISES.</div><h1>${escape(data.title)}</h1><p>You’re invited to a little Christmas magic.</p>${metadata(data)}</div><div class="builder-card"><div class="invite-decoration">${icon('people')}</div><div class="join-heading"><h2>First, what’s your name?</h2><p>Everyone uses this same link.<br>Enter your name to find your place in the circle.</p></div><form id="choose-name-form"><label class="form-label" for="join-name">Your name</label><input id="join-name" class="field" type="search" autocomplete="name" maxlength="60" required placeholder="Start typing your name…" aria-describedby="join-name-help" aria-controls="name-matches"><p class="helper" id="join-name-help">Use the name your organizer added. Only choose your own name.</p><div id="name-matches" class="name-matches" aria-live="polite"></div><div class="error-message" id="choose-name-error" role="alert" hidden></div><div class="form-bottom"><button id="choose-name-button" class="button button-primary" type="submit">Continue with my name ${icon('arrow')}</button></div></form><div class="notice">${data.drawn ? 'Already joined? Choose your name, then enter your own passphrase to reveal your friend.' : 'Next, choose a passphrase only you know. Your result stays private even though the group link is shared.'}</div></div>${data.message ? `<p class="circle-message">“${escape(data.message)}”</p>` : ''}<p class="participant-footer">One link to join. The same link to return. A secret that’s only yours.</p></section>`;
   const normalized = value => value.trim().normalize('NFKC').toLocaleLowerCase('en-US').replace(/\s+/g, ' ');
   const choose = async member => {
@@ -194,6 +211,9 @@ function renderChooseName(data) {
   });
   $('#name-matches').addEventListener('click', event => { const button = event.target.closest('[data-choose-member]'); if (button && !$('#choose-name-button').disabled) choose(data.members.find(m => m.id === button.dataset.chooseMember)); });
   $('#choose-name-form').addEventListener('submit', event => { event.preventDefault(); const member = data.members.find(m => normalized(m.name) === normalized($('#join-name').value)); if (!member) return errorAt('#choose-name-error', new Error('Enter your full name as added by the organizer, or choose your name above.')); choose(member); });
+  $('#join-name').value = previousName;
+  $('#join-name').dispatchEvent(new Event('input'));
+  if (editingName) $('#join-name').focus();
 }
 
 function inviteFrame(data, body) {
@@ -448,12 +468,19 @@ async function navigate() {
     else if (context.type === 'join') renderChooseName(data);
     else renderMember(data);
     pollTimer = setInterval(async () => {
-      if (document.hidden || $('#info-dialog').open || ticket !== generation) return;
+      if (document.hidden || $('#info-dialog').open || $('#add-people-button')?.disabled || ticket !== generation) return;
       const active = { ...route };
-      if (active.type === 'join' && !active.memberId) return;
       try {
-        const fresh = await api(active.type === 'manage' ? 'admin' : 'member', active);
-        if (ticket !== generation) return;
+        const choosingName = active.type === 'join' && !active.memberId;
+        const fresh = await api(active.type === 'manage' ? 'admin' : choosingName ? 'circle' : 'member', active);
+        if (ticket !== generation || $('#add-people-button')?.disabled || $('#choose-name-button')?.disabled) return;
+        if (route.memberId !== active.memberId) return;
+        if (choosingName) {
+          const changed = JSON.stringify(fresh.members) !== JSON.stringify(eventData.members) || fresh.drawn !== eventData.drawn;
+          eventData = fresh;
+          if (changed) renderChooseName(fresh);
+          return;
+        }
         const changed = context.type === 'manage' ? JSON.stringify(fresh.members) !== JSON.stringify(eventData.members) || fresh.drawn !== eventData.drawn : fresh.joined !== eventData.joined || fresh.drawn !== eventData.drawn || fresh.member.joined !== eventData.member.joined;
         const formActive = Boolean($('#claim-form') || $('#unlock-form'));
         eventData = fresh;
