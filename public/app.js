@@ -158,11 +158,26 @@ function renderAdmin(data) {
   const renderCrew = () => {
     const query = $('#crew-search').value.trim().toLocaleLowerCase();
     const filtered = data.members.filter(m => m.name.toLocaleLowerCase().includes(query));
-    $('#crew-list').innerHTML = filtered.slice(0, visible).map(m => `<div class="member-row"><span class="member-avatar" aria-hidden="true">${escape(Array.from(m.name)[0])}</span><div class="member-info"><strong>${escape(m.name)}</strong><small>${m.opened ? 'Result unlocked' : m.joined ? data.drawn ? 'Ready to unwrap' : 'Secured & ready' : 'Waiting to join'}</small></div><span class="status-pill ${m.joined ? 'done' : 'waiting'}">${m.joined ? '✓ Ready' : 'Not joined'}</span></div>`).join('') || `<p class="helper">${data.total ? 'No matching names. Try another spelling.' : 'Your circle is created. Add your first people above.'}</p>`;
+    $('#crew-list').innerHTML = filtered.slice(0, visible).map(m => `<div class="member-row"><span class="member-avatar" aria-hidden="true">${escape(Array.from(m.name)[0])}</span><div class="member-info"><strong>${escape(m.name)}</strong><small>${m.opened ? 'Result unlocked' : m.joined ? data.drawn ? 'Ready to unwrap' : 'Secured & ready' : 'Waiting to join'}</small></div><span class="status-pill ${m.joined ? 'done' : 'waiting'}">${m.joined ? '✓ Ready' : 'Not joined'}</span>${data.drawn ? '' : `<button type="button" class="text-link" data-remove-member="${m.id}" aria-label="Remove ${escape(m.name)}">Remove</button>`}</div>`).join('') || `<p class="helper">${data.total ? 'No matching names. Try another spelling.' : 'Your circle is created. Add your first people above.'}</p>`;
     $('#show-more-crew').hidden = filtered.length <= visible;
     $('#show-more-crew').textContent = `Show more people (${Math.min(visible, filtered.length)} of ${filtered.length})`;
   };
   renderCrew();
+  $('#crew-list').addEventListener('click', event => {
+    const removeButton = event.target.closest('[data-remove-member]');
+    if (!removeButton) return;
+    const member = data.members.find(m => m.id === removeButton.dataset.removeMember);
+    dialog(`<h2>Remove ${escape(member.name)}?</h2><p>They will be left out of the draw.${member.joined ? ' They have already joined. Adding them again means they will need to join again.' : ''}</p><button type="button" id="confirm-remove" class="button button-primary">Remove person</button><div class="error-message" id="remove-error" role="alert" hidden></div>`);
+    $('#confirm-remove').addEventListener('click', async () => {
+      const button = $('#confirm-remove'); busy(button, 'Removing…');
+      try {
+        await api('removeMember', { ...context, memberId: member.id });
+        const updated = await api('admin', context);
+        $('#info-dialog').close();
+        if (location.hash === context.hash) { eventData = updated; renderAdmin(updated); toast(`${member.name} was removed from the circle.`); }
+      } catch (error) { errorAt('#remove-error', error); unbusy(button); }
+    });
+  });
   if (editingNames) $('#more-names')?.focus();
   $('#add-people-form')?.addEventListener('submit', async event => {
     event.preventDefault();

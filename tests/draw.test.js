@@ -62,6 +62,35 @@ test('circles can start empty and accept organizer additions until drawing', asy
   await assert.rejects(() => handleAction({ action: 'draw', ...admin }), /Everyone must secure/);
 });
 
+test('organizers can remove waiting or joined people before drawing and re-add them', async () => {
+  const created = await handleAction({ action: 'create', names: ['Alice', 'Bob', 'Chris'] });
+  const admin = { id: created.id, key: created.adminKey };
+  const initial = await handleAction({ action: 'admin', ...admin });
+  const [alice, bob, chris] = initial.members;
+  const member = { id: created.id, key: initial.sharedKey, memberId: alice.id };
+  await handleAction({ action: 'claim', ...member, name: alice.name, ...await createIdentity('private-test-passphrase') });
+  await assert.rejects(() => handleAction({ action: 'removeMember', ...member }), /organizer link/);
+  await assert.rejects(() => handleAction({ action: 'removeMember', ...admin, memberId: 'missing' }), /no longer/);
+  await handleAction({ action: 'removeMember', ...admin, memberId: bob.id });
+  let status = await handleAction({ action: 'admin', ...admin });
+  assert.equal(status.total, 2);
+  assert.equal(status.joined, 1);
+  await assert.rejects(() => handleAction({ action: 'draw', ...admin }), /at least 3/);
+  await handleAction({ action: 'removeMember', ...admin, memberId: alice.id });
+  await assert.rejects(() => handleAction({ action: 'member', ...member }), /not valid/);
+  await handleAction({ action: 'addMembers', ...admin, names: ['Alice'] });
+  status = await handleAction({ action: 'circle', id: created.id, key: initial.sharedKey });
+  const replacement = status.members.find(m => m.name === 'Alice');
+  assert.notEqual(replacement.id, alice.id);
+  assert.equal(replacement.joined, false);
+  assert.equal(status.joined, 0);
+  await handleAction({ action: 'removeMember', ...admin, memberId: chris.id });
+  await handleAction({ action: 'removeMember', ...admin, memberId: replacement.id });
+  status = await handleAction({ action: 'admin', ...admin });
+  assert.equal(status.total, 0);
+  assert.equal(status.sharedKey, initial.sharedKey);
+});
+
 test('complete private draw: enrollment, organizer joining, encrypted storage, repeatable unlock', async () => {
   const names = ['Alice', 'Bob', '陈'.repeat(60), 'Daniel'];
   const created = await handleAction({ action: 'create', names: names.slice(0, 3), title: 'Our cozy Christmas', budget: '₹500', date: '2026-12-25' });
@@ -103,6 +132,7 @@ test('complete private draw: enrollment, organizer joining, encrypted storage, r
   assert.equal(races.filter(r => r.status === 'fulfilled').length, 1);
   await assert.rejects(() => handleAction({ action: 'draw', ...admin }), /already been drawn/);
   await assert.rejects(() => handleAction({ action: 'addMembers', ...admin, names: ['Too late'] }), /already been drawn/);
+  await assert.rejects(() => handleAction({ action: 'removeMember', ...admin, memberId: status.members[0].id }), /already been drawn/);
   const received = [];
   for (const person of people) {
     const unlocked = await unlockIdentity(person.pass, person.envelope);
